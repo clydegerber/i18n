@@ -11,7 +11,7 @@
 
 Please **do not** open a public GitHub issue for security vulnerabilities.
 
-Report vulnerabilities privately via [GitHub's private vulnerability reporting](https://github.com/clydegerber/i18n/security/advisories/new).
+Report vulnerabilities privately via [GitHub's private vulnerability reporting](https://github.com/clydegerber/i18n-core/security/advisories/new).
 
 You can expect:
 - **Acknowledgement** within 5 business days
