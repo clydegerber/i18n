@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `AssociativeResourceBundleControl(String suffix)` and
+  `AssociativeResourceBundleProvider(String suffix)` constructors, which select the
+  suffix appended to a class name to form its bundle name. The no-argument
+  constructors still use `Bundle`. A module chooses its suffix by calling the new
+  provider constructor from its `ModuleProviderImpl`'s no-argument constructor.
+
 ## [1.4.7] - 2026-12-19
 
 ### Changed

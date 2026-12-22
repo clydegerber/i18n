@@ -39,9 +39,23 @@ public class AssociativeResourceBundleControl extends Control
      * Construct an AssociativeResourceBundleControl with an AssociativeResourceBundleLocator that
      * uses the suffix "Bundle" to locate ResourceBundles.
      */
-    public AssociativeResourceBundleControl ()
+    public AssociativeResourceBundleControl()
     {
-        locator = new AssociativeResourceBundleLocator("Bundle");
+        this("Bundle");
+    }
+
+    /**
+     * Construct an AssociativeResourceBundleControl with an AssociativeResourceBundleLocator that
+     * uses the given suffix to locate ResourceBundles.
+     *
+     * @param suffix
+     *        The string appended to a baseName to form the name of its associated ResourceBundle.
+     * @throws NullPointerException
+     *         If suffix is null.
+     */
+    public AssociativeResourceBundleControl(String suffix)
+    {
+        locator = new AssociativeResourceBundleLocator(suffix);
         noSuffixLocator = new AssociativeResourceBundleLocator("");
     }
 

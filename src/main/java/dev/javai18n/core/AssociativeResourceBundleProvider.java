@@ -35,10 +35,11 @@ public class AssociativeResourceBundleProvider extends AbstractResourceBundlePro
     private final AssociativeResourceBundleLocator locator;
 
     /**
-     * Return a ResourceBundle found by appending "Bundle" to the baseName, or null.
+     * Return a ResourceBundle found by appending this provider's suffix to the baseName, or null.
      *
      * @param baseName
-     *        The baseName of the desired resource bundle to which the literal "Bundle" will be appended prior to search.
+     *        The baseName of the desired resource bundle to which this provider's suffix will be appended prior to
+     *        search.
      * @param locale
      *         The desired locale for the ResourceBundle
      * @return A ResourceBundle or null.
@@ -72,6 +73,21 @@ public class AssociativeResourceBundleProvider extends AbstractResourceBundlePro
      */
     public AssociativeResourceBundleProvider()
     {
-        locator = new AssociativeResourceBundleLocator("Bundle");
+        this("Bundle");
+    }
+
+    /**
+     * Constructs an AssociativeResourceBundleProvider that uses an AssociativeResourceBundleLocator with
+     * the given suffix to locate ResourceBundles. A module's provider implementation selects a suffix by
+     * calling this constructor from its own public no-argument constructor.
+     *
+     * @param suffix
+     *        The string appended to a baseName to form the name of its associated ResourceBundle.
+     * @throws NullPointerException
+     *         If suffix is null.
+     */
+    public AssociativeResourceBundleProvider(String suffix)
+    {
+        locator = new AssociativeResourceBundleLocator(suffix);
     }
 }
