@@ -24,6 +24,7 @@ import dev.javai18n.core.ResourceStreamLoader;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
@@ -127,5 +128,41 @@ public class TestResourceBundleLocator
                 new ResourceStreamLoader(this.getClass().getModule()), true));
         assertNotNull(rb);
         assertEquals("Value for key2 from LocalizableSub3Bundle.properties for root locale.", rb.getString("key2"));
+    }
+
+    /**
+     * Tests that a locator constructed with a suffix other than "Bundle" appends that suffix to the base name,
+     * in each format it is asked for.
+     */
+    @Test
+    public void testCustomSuffix()
+    {
+        AssociativeResourceBundleLocator locator = new AssociativeResourceBundleLocator("Strings");
+        ResourceStreamLoader loader = new ResourceStreamLoader(this.getClass().getModule());
+
+        ResourceBundle root = locator.getBundle("dev.javai18n.core.test.CustomSuffix", Locale.ROOT, loader);
+        assertNotNull(root);
+        assertEquals("Value for key1 from CustomSuffixStrings.json for root locale.", root.getString("key1"));
+
+        ResourceBundle french = locator.getBundle("dev.javai18n.core.test.CustomSuffix", Locale.FRENCH, loader);
+        assertNotNull(french);
+        assertEquals("Value for key1 from CustomSuffixStrings_fr.properties.", french.getString("key1"));
+    }
+
+    /**
+     * Tests that a locator finds bundles only under its own suffix.
+     */
+    @Test
+    public void testSuffixIsNotInterchangeable()
+    {
+        ResourceStreamLoader loader = new ResourceStreamLoader(this.getClass().getModule());
+
+        // CustomSuffixStrings exists, but there is no CustomSuffixBundle.
+        AssociativeResourceBundleLocator defaultLocator = new AssociativeResourceBundleLocator("Bundle");
+        assertNull(defaultLocator.getBundle("dev.javai18n.core.test.CustomSuffix", Locale.ROOT, loader));
+
+        // LocalizableSub3Bundle exists, but there is no LocalizableSub3Strings.
+        AssociativeResourceBundleLocator customLocator = new AssociativeResourceBundleLocator("Strings");
+        assertNull(customLocator.getBundle("dev.javai18n.core.test.LocalizableSub3", Locale.ROOT, loader));
     }
 }
