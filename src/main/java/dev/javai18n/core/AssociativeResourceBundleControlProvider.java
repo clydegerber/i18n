@@ -21,9 +21,22 @@ import java.util.spi.ResourceBundleControlProvider;
 
 /**
  * A ResourceBundleControlProvider that uses an AssociativeResourceBundleControl to locate ResourceBundles.
+ * The JDK consults it for ResourceBundle lookups made from the class path.
+ * <p>
+ * The suffix appended to a baseName defaults to "Bundle". An application on the class path can choose a
+ * different one by setting the system property named by {@link #SUFFIX_PROPERTY}, for example
+ * {@code -Ddev.javai18n.core.bundleSuffix=Strings}. The property is read once, when this class is
+ * initialized, so it must be set before the first ResourceBundle is loaded. Bundles that use the default
+ * suffix are still found, after any that use the configured one.
  */
 public class AssociativeResourceBundleControlProvider implements ResourceBundleControlProvider
 {
+    /**
+     * The name of the system property that selects the suffix used on the class path:
+     * {@value}.
+     */
+    public static final String SUFFIX_PROPERTY = "dev.javai18n.core.bundleSuffix";
+
     /**
      * Constructs an AssociativeResourceBundleControlProvider.
      */
@@ -32,15 +45,16 @@ public class AssociativeResourceBundleControlProvider implements ResourceBundleC
     /**
      * A static AssociativeResourceBundleControl exposed to the package.
      */
-    protected static final AssociativeResourceBundleControl CONTROL = new AssociativeResourceBundleControl();
+    protected static final AssociativeResourceBundleControl CONTROL =
+            new AssociativeResourceBundleControl(System.getProperty(SUFFIX_PROPERTY, "Bundle"));
 
     /**
-     * Return a ResourceBundle found by adding the literal "Bundle" to the baseName and searching for
-     * matching java classes, JSON files, XML files and properties files.
+     * Return the control that locates ResourceBundles by adding the configured suffix (by default "Bundle")
+     * to the baseName and searching for matching java classes, JSON files, XML files and properties files.
      *
      * @param baseName
-     *        The baseName of the desired resource bundle to which the suffix "Bundle" is appended.
-     * @return A ResourceBundle or null.
+     *        The baseName of the desired resource bundle.
+     * @return The AssociativeResourceBundleControl.
      * @throws NullPointerException
      *         If baseName is null.
      */

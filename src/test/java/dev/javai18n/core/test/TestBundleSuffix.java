@@ -86,6 +86,41 @@ public class TestBundleSuffix
     }
 
     /**
+     * Tests that a control with a custom suffix falls back to bundles that use the default suffix, "Bundle".
+     */
+    @Test
+    public void testControlCustomSuffixFallsBackToDefaultSuffix()
+    {
+        AssociativeResourceBundleControl control = new AssociativeResourceBundleControl("Strings");
+        ResourceBundle rb = assertDoesNotThrow(() ->
+            control.newBundle("dev.javai18n.core.test.LocalizableSub3", Locale.ROOT, "java.properties",
+                this.getClass().getClassLoader(), false));
+        assertNotNull(rb);
+        assertEquals("Value for key2 from LocalizableSub3Bundle.properties for root locale.", rb.getString("key2"));
+    }
+
+    /**
+     * Tests that a control with a custom suffix prefers a bundle with that suffix over one with the default
+     * suffix in the same format.
+     */
+    @Test
+    public void testControlCustomSuffixTakesPrecedence()
+    {
+        ClassLoader loader = this.getClass().getClassLoader();
+        String baseName = "dev.javai18n.core.test.BothSuffixes";
+
+        ResourceBundle custom = assertDoesNotThrow(() ->
+            new AssociativeResourceBundleControl("Strings").newBundle(baseName, Locale.ROOT, "java.properties",
+                loader, false));
+        assertEquals("Value for key1 from BothSuffixesStrings.properties.", custom.getString("key1"));
+
+        ResourceBundle standard = assertDoesNotThrow(() ->
+            new AssociativeResourceBundleControl().newBundle(baseName, Locale.ROOT, "java.properties", loader,
+                false));
+        assertEquals("Value for key1 from BothSuffixesBundle.properties.", standard.getString("key1"));
+    }
+
+    /**
      * Tests that a control constructed without a suffix uses "Bundle" and so does not find custom-suffix bundles.
      */
     @Test

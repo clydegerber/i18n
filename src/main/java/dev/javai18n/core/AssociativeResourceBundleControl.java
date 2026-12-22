@@ -17,23 +17,28 @@
 package dev.javai18n.core;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.ResourceBundle.Control;
 
 /**
- * A ResourceBundle.Control that uses an AssociativeResourceBundleLocator to load ResourceBundles
+ * A ResourceBundle.Control that uses AssociativeResourceBundleLocators to load ResourceBundles
  * associated with a baseName. The association is done by adding a suffix ("Bundle" is the default) to the
  * baseName and searching for a java class, JSON file, XML file or properties file that matches the
- * constructed name. If no ResourceBundle is found for the constructed name, it attempts to find a
- * ResourceBundle using the baseName only.
+ * constructed name. If no ResourceBundle is found for the constructed name, it tries the default suffix
+ * "Bundle" (when a different suffix was given) and then the baseName alone. The ResourceBundle class asks
+ * for each format in turn, so within each format the names are tried in that order.
+ * <p>
+ * Falling back to "Bundle" keeps bundles that use the default suffix, such as those of other libraries
+ * built on this one, loadable on the class path, where a single control serves every class.
  */
 public class AssociativeResourceBundleControl extends Control
 {
-    private final AssociativeResourceBundleLocator locator;
+    private static final String DEFAULT_SUFFIX = "Bundle";
 
-    private final AssociativeResourceBundleLocator noSuffixLocator;
+    private final List<AssociativeResourceBundleLocator> locators;
 
     /**
      * Construct an AssociativeResourceBundleControl with an AssociativeResourceBundleLocator that
@@ -41,12 +46,12 @@ public class AssociativeResourceBundleControl extends Control
      */
     public AssociativeResourceBundleControl()
     {
-        this("Bundle");
+        this(DEFAULT_SUFFIX);
     }
 
     /**
-     * Construct an AssociativeResourceBundleControl with an AssociativeResourceBundleLocator that
-     * uses the given suffix to locate ResourceBundles.
+     * Construct an AssociativeResourceBundleControl that locates ResourceBundles using the given suffix
+     * first, then the default suffix "Bundle", then no suffix.
      *
      * @param suffix
      *        The string appended to a baseName to form the name of its associated ResourceBundle.
@@ -55,8 +60,11 @@ public class AssociativeResourceBundleControl extends Control
      */
     public AssociativeResourceBundleControl(String suffix)
     {
-        locator = new AssociativeResourceBundleLocator(suffix);
-        noSuffixLocator = new AssociativeResourceBundleLocator("");
+        List<AssociativeResourceBundleLocator> list = new ArrayList<>();
+        list.add(new AssociativeResourceBundleLocator(suffix));
+        if (!DEFAULT_SUFFIX.equals(suffix)) list.add(new AssociativeResourceBundleLocator(DEFAULT_SUFFIX));
+        if (!suffix.isEmpty()) list.add(new AssociativeResourceBundleLocator(""));
+        locators = List.copyOf(list);
     }
 
     /**
@@ -67,12 +75,12 @@ public class AssociativeResourceBundleControl extends Control
     @Override
     public List<String> getFormats(String baseName)
     {
-        return locator.getFormats();
+        return locators.get(0).getFormats();
     }
 
     /**
-     * Locate a ResourceBundle for the given baseName plus this AssociativeResourceBundleLocator's suffix for the given
-     * locale, format and loader.
+     * Locate a ResourceBundle for the given baseName plus this control's suffix for the given locale, format and
+     * loader, falling back to the default suffix and then to the baseName alone.
      *
      * @param baseName
      *        the base bundle name of the resource bundle, to which the suffix will be appended to locate the
@@ -111,14 +119,11 @@ public class AssociativeResourceBundleControl extends Control
                                    IOException
     {
         ResourceStreamLoader streamLoader = new ResourceStreamLoader(loader);
-        ResourceBundle rb = locator.newBundle(baseName, locale, format, streamLoader, reload);
-        if (null != rb)
+        for (AssociativeResourceBundleLocator locator : locators)
         {
-            return rb;
+            ResourceBundle rb = locator.newBundle(baseName, locale, format, streamLoader, reload);
+            if (null != rb) return rb;
         }
-        else
-        {
-            return noSuffixLocator.newBundle(baseName, locale, format, streamLoader, reload);
-        }
+        return null;
     }
 }

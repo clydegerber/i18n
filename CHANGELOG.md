@@ -8,11 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `AssociativeResourceBundleControl(String suffix)` and
-  `AssociativeResourceBundleProvider(String suffix)` constructors, which select the
-  suffix appended to a class name to form its bundle name. The no-argument
-  constructors still use `Bundle`. A module chooses its suffix by calling the new
-  provider constructor from its `ModuleProviderImpl`'s no-argument constructor.
+- A configurable bundle-name suffix, the string appended to a class name to form
+  its bundle name. The default is still `Bundle`.
+  - On the module path, a module chooses its suffix by calling the new
+    `AssociativeResourceBundleProvider(String suffix)` constructor from its
+    `ModuleProviderImpl`'s no-argument constructor.
+  - On the class path, the `dev.javai18n.core.bundleSuffix` system property sets
+    the suffix for the whole application. It is read once, before the first bundle
+    is loaded. Bundles that use `Bundle`, including those of i18n-swing and
+    i18n-fx, are still found after any that use the configured suffix.
+  - `AssociativeResourceBundleControl(String suffix)` builds a control that tries
+    the given suffix, then `Bundle`, then the bare base name.
 
 ## [1.4.7] - 2026-12-19
 
