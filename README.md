@@ -10,6 +10,8 @@ A Java internationalization framework that:
 - Provides locale change events for dynamic Locale selection
 - Supports ResourceBundle deployment in either classpath or module mode
 
+Documentation, guides and the API reference are at [javai18n.dev](https://javai18n.dev/libraries/core/).
+
 ## Design Philosophy
 
 ### Get it right the first time
