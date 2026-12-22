@@ -18,14 +18,25 @@ package dev.javai18n.core.test;
 
 import java.io.IOException;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.net.Proxy;
+import java.net.ProxySelector;
+import java.net.SocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Properties;
 import java.util.ResourceBundle;
 import dev.javai18n.core.XMLResourceBundle;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -364,5 +375,89 @@ public class TestXmlResourceBundle
         assertEquals(collA, objA);
         assertEquals(collB, objB);
         assertEquals(collC, objC);
+    }
+
+    /**
+     * A ProxySelector that records every URI a connection asks it about and allows no connection.
+     */
+    private static final class RecordingProxySelector extends ProxySelector
+    {
+        private final List<URI> requested = Collections.synchronizedList(new ArrayList<>());
+
+        @Override
+        public List<Proxy> select(URI uri)
+        {
+            requested.add(uri);
+            return List.of(Proxy.NO_PROXY);
+        }
+
+        @Override
+        public void connectFailed(URI uri, SocketAddress address, IOException e)
+        {
+        }
+    }
+
+    /**
+     * Tests that documents declaring the java.sun.com properties DTD, as written by Properties.storeToXML,
+     * are parsed without any network access, for both the http and https system IDs.
+     */
+    @Test
+    public void testSunDoctypeResolvesWithoutNetwork() throws IOException
+    {
+        Properties properties = new Properties();
+        properties.setProperty("greeting", "Bonjour");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        properties.storeToXML(out, "written by Properties.storeToXML", StandardCharsets.UTF_8);
+        String stored = out.toString(StandardCharsets.UTF_8);
+        assertTrue(stored.contains("http://java.sun.com/dtd/properties.dtd"),
+            "Properties.storeToXML no longer writes the expected DOCTYPE: " + stored);
+        String https = stored.replace("http://java.sun.com/", "https://java.sun.com/");
+
+        ProxySelector previous = ProxySelector.getDefault();
+        RecordingProxySelector recorder = new RecordingProxySelector();
+        ProxySelector.setDefault(recorder);
+        try
+        {
+            for (String document : List.of(stored, https))
+            {
+                XMLResourceBundle bundle = assertDoesNotThrow(() ->
+                    new XMLResourceBundle(new ByteArrayInputStream(document.getBytes(StandardCharsets.UTF_8))));
+                assertEquals("Bonjour", bundle.getString("greeting"));
+            }
+        }
+        finally
+        {
+            ProxySelector.setDefault(previous);
+        }
+        assertTrue(recorder.requested.isEmpty(), "Parsing made network requests: " + recorder.requested);
+    }
+
+    /**
+     * Tests that a document declaring the java.sun.com properties DTD is validated against it, so typed
+     * objects, which only the module's own DTD allows, are rejected, again without network access.
+     */
+    @Test
+    public void testSunDoctypeRejectsTypedObjects()
+    {
+        InputStream inputStream = new ByteArrayInputStream(
+                  ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                   "<!DOCTYPE properties SYSTEM \"http://java.sun.com/dtd/properties.dtd\">" +
+                   "<properties>" +
+                   "<entry key=\"key1\"><object type=\"dev.javai18n.core.test.SimpleAttributeCollection\">" +
+                   "<entry key=\"name\">My name</entry></object></entry>" +
+                   "</properties>").getBytes(StandardCharsets.UTF_8));
+        ProxySelector previous = ProxySelector.getDefault();
+        RecordingProxySelector recorder = new RecordingProxySelector();
+        ProxySelector.setDefault(recorder);
+        try
+        {
+            assertThrows(IOException.class, () -> { new XMLResourceBundle(inputStream); },
+                "Exception not thrown");
+        }
+        finally
+        {
+            ProxySelector.setDefault(previous);
+        }
+        assertTrue(recorder.requested.isEmpty(), "Parsing made network requests: " + recorder.requested);
     }
 }

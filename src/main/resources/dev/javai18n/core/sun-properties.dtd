@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The element declarations of the java.util.Properties XML format, as published in the
+  java.util.Properties documentation and identified by the system ID
+  http://java.sun.com/dtd/properties.dtd. XMLResourceBundle resolves that system ID to this
+  file so that parsing never requires network access.
+-->
+<!ELEMENT properties ( comment?, entry* ) >
+
+<!ATTLIST properties version CDATA #FIXED "1.0">
+
+<!ELEMENT comment (#PCDATA) >
+
+<!ELEMENT entry (#PCDATA) >
+
+<!ATTLIST entry key CDATA #REQUIRED>

@@ -20,6 +20,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - `AssociativeResourceBundleControl(String suffix)` builds a control that tries
     the given suffix, then `Bundle`, then the bare base name.
 
+### Fixed
+
+- Loading an XML bundle that declares the `java.util.Properties` DTD
+  (`http://java.sun.com/dtd/properties.dtd`, as written by `Properties.storeToXML`)
+  no longer fetches that DTD over the network. Previously the library downloaded it
+  from java.sun.com, following redirects to oracle.com, with a 5-second timeout, and
+  cached it only when the download succeeded, so an offline or firewalled
+  application waited on every such load. Such documents were also validated against
+  the strict DTD when online but against the library's more permissive DTD when
+  offline. They are now always validated against a copy of the `java.util.Properties`
+  declarations bundled in the jar, which allows only string entries; use the
+  library's own public identifier for typed objects and arrays.
+
 ## [1.4.7] - 2026-12-19
 
 ### Changed
