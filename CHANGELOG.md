@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.5.0] - 2026-12-22
 
 ### Added
 
@@ -15,10 +15,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     `ModuleProviderImpl`'s no-argument constructor.
   - On the class path, the `dev.javai18n.core.bundleSuffix` system property sets
     the suffix for the whole application. It is read once, before the first bundle
-    is loaded. Bundles that use `Bundle`, including those of i18n-swing and
-    i18n-fx, are still found after any that use the configured suffix.
+    is loaded. Bundles that use `Bundle`, including those of other libraries, are
+    still found after any that use the configured suffix.
   - `AssociativeResourceBundleControl(String suffix)` builds a control that tries
     the given suffix, then `Bundle`, then the bare base name.
+
+### Changed
+
+- The project URLs and links point to the renamed repository,
+  `clydegerber/i18n-core`.
+- The `LocalizationDelegate` Javadoc now describes bundle names and the full lookup
+  order, including the fallback to the JVM's default locale. It no longer says
+  that class-path applications must register a `GetResourceBundleCallback`; only
+  modules on the module path need one. The package has an overview page.
 
 ### Fixed
 
